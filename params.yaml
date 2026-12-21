@@ -1,0 +1,19 @@
+# Params du projet
+
+donnees:
+  fichier_brut: data/raw/mucars.csv
+  fichier_propre: data/processed/propre.csv
+  colonne_cible: prix
+
+nettoyage:
+  prix_min: 5000        # en MAD
+  prix_max: 2000000
+  km_max: 600000
+
+separation:
+  taille_test: 0.2
+  graine: 42
+
+entrainement:
+  temps_automl_secondes: 120
+  experience_mlflow: mucars-prix

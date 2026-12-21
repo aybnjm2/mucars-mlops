@@ -1,0 +1,15 @@
+pandas
+numpy
+scikit-learn
+xgboost
+flaml[automl]
+mlflow
+dvc
+pyyaml
+joblib
+fastapi
+uvicorn
+pydantic
+evidently
+pytest
+openpyxl
