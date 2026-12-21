@@ -13,3 +13,7 @@ pydantic
 evidently
 pytest
 openpyxl
+
+# interface
+streamlit
+requests
