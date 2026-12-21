@@ -1,0 +1,30 @@
+schema: '2.0'
+stages:
+  nettoyage:
+    cmd: python src/nettoyer.py
+    deps:
+    - path: data/raw/mucars.csv
+      hash: md5
+      md5: cecd90ebe295c69ff8501d14aa58897f
+      size: 22812236
+    - path: src/nettoyer.py
+      hash: md5
+      md5: 935bb7233dd2a66cb13b8d688f0263f0
+      size: 2640
+    params:
+      params.yaml:
+        donnees:
+          fichier_brut: data/raw/mucars.csv
+          fichier_propre: data/processed/propre.csv
+          colonne_cible: Price
+        nettoyage:
+          prix_min: 5000
+          prix_max: 2000000
+          km_max: 600000
+          annee_reference: 2024
+          age_max: 40
+    outs:
+    - path: data/processed/propre.csv
+      hash: md5
+      md5: 98d7e41d864efd234271cfbe87a4b171
+      size: 8074272

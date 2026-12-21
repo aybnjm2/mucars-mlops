@@ -1,0 +1,11 @@
+stages:
+  nettoyage:
+    cmd: python src/nettoyer.py
+    deps:
+      - src/nettoyer.py
+      - data/raw/mucars.csv
+    params:
+      - donnees
+      - nettoyage
+    outs:
+      - data/processed/propre.csv
