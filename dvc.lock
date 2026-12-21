@@ -9,8 +9,8 @@ stages:
       size: 22812236
     - path: src/nettoyer.py
       hash: md5
-      md5: 935bb7233dd2a66cb13b8d688f0263f0
-      size: 2640
+      md5: 6e5c26cda379a0e000412c6b41ada871
+      size: 2842
     params:
       params.yaml:
         donnees:
@@ -26,5 +26,58 @@ stages:
     outs:
     - path: data/processed/propre.csv
       hash: md5
-      md5: 98d7e41d864efd234271cfbe87a4b171
-      size: 8074272
+      md5: 568b5a74cfa07554b10c70344641e0ee
+      size: 10428742
+  separation:
+    cmd: python src/separer.py
+    deps:
+    - path: data/processed/propre.csv
+      hash: md5
+      md5: 568b5a74cfa07554b10c70344641e0ee
+      size: 10428742
+    - path: src/separer.py
+      hash: md5
+      md5: 4a91683167d946f1e6b78648e9a60fca
+      size: 673
+    params:
+      params.yaml:
+        separation:
+          taille_test: 0.2
+          graine: 42
+    outs:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 4fe2878c0aea89ff3b9f799381deb68a
+      size: 2085551
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 95aacdd06524e7d9056ec7431dc5c735
+      size: 8343586
+  baseline:
+    cmd: python src/baseline.py
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 4fe2878c0aea89ff3b9f799381deb68a
+      size: 2085551
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 95aacdd06524e7d9056ec7431dc5c735
+      size: 8343586
+    - path: src/baseline.py
+      hash: md5
+      md5: 2eec1ce8f1a51911e7a47cdd6e41c343
+      size: 2654
+    params:
+      params.yaml:
+        baseline:
+          n_estimators: 500
+          learning_rate: 0.05
+          max_depth: 8
+        entrainement.experience_mlflow: mucars-prix
+        entrainement.mlflow_uri: sqlite:///mlflow.db
+    outs:
+    - path: metrics/baseline.json
+      hash: md5
+      md5: 69c6aa280aecc6fcfd1423eee3f5d793
+      size: 88

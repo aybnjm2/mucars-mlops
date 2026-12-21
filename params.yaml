@@ -1,5 +1,3 @@
-# Params du projet
-
 donnees:
   fichier_brut: data/raw/mucars.csv
   fichier_propre: data/processed/propre.csv
@@ -9,13 +7,19 @@ nettoyage:
   prix_min: 5000
   prix_max: 2000000
   km_max: 600000
-  annee_reference: 2024   # annee des annonces
+  annee_reference: 2024
   age_max: 40
 
 separation:
   taille_test: 0.2
   graine: 42
 
+baseline:
+  n_estimators: 500
+  learning_rate: 0.05
+  max_depth: 8
+
 entrainement:
   temps_automl_secondes: 120
   experience_mlflow: mucars-prix
+  mlflow_uri: sqlite:///mlflow.db

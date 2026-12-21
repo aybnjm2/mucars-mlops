@@ -25,10 +25,9 @@ def kilometrage(texte):
     return np.mean(nombres) if nombres else np.nan
 
 
-def compter_equipements(texte):
-    """Nombre d'équipements dans le texte (séparés par , ; ou |)."""
-    morceaux = re.split(r"[,;|]", str(texte))
-    return len([m for m in morceaux if m.strip()])
+def lister_equipements(texte):
+    """"['Airbags', 'Rear Camera']" -> ['Airbags', 'Rear Camera']"""
+    return re.findall(r"'([^']+)'", str(texte))
 
 
 def main():
@@ -51,7 +50,12 @@ def main():
 
     # 3. Nouvelles colonnes utiles
     df["age"] = net["annee_reference"] - df["Year"]
-    df["nb_equipements"] = df["Equipment"].apply(compter_equipements)
+    # Une colonne 0/1 par équipement
+    liste = df["Equipment"].apply(lister_equipements)
+    df["nb_equipements"] = liste.apply(len)
+    for equipement in sorted({e for l in liste for e in l}):
+        nom = "eq_" + re.sub(r"\W+", "_", equipement.lower())
+        df[nom] = liste.apply(lambda l: int(equipement in l))
 
     # 4. Marque et modèle en minuscules (mini / Mini)
     for col in ["Brand", "Model"]:

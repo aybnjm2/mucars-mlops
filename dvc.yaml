@@ -9,3 +9,28 @@ stages:
       - nettoyage
     outs:
       - data/processed/propre.csv
+
+  separation:
+    cmd: python src/separer.py
+    deps:
+      - src/separer.py
+      - data/processed/propre.csv
+    params:
+      - separation
+    outs:
+      - data/processed/train.csv
+      - data/processed/test.csv
+
+  baseline:
+    cmd: python src/baseline.py
+    deps:
+      - src/baseline.py
+      - data/processed/train.csv
+      - data/processed/test.csv
+    params:
+      - baseline
+      - entrainement.mlflow_uri
+      - entrainement.experience_mlflow
+    metrics:
+      - metrics/baseline.json:
+          cache: false
