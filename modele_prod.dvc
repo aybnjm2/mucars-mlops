@@ -1,0 +1,6 @@
+outs:
+- md5: 17e1e054038dc4c4a8d2e621bb1875f9.dir
+  size: 39238174
+  nfiles: 5
+  hash: md5
+  path: modele_prod
