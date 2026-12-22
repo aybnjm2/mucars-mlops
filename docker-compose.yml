@@ -11,6 +11,8 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
+    volumes:
+      - ./data/production:/app/data/production
 
   interface:
     build:

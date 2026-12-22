@@ -2,6 +2,7 @@
 import os
 import re
 from contextlib import asynccontextmanager
+from datetime import datetime
 
 import mlflow
 import pandas as pd
@@ -10,7 +11,8 @@ from pydantic import BaseModel, Field
 
 URI_MLFLOW = os.getenv("MLFLOW_TRACKING_URI", "sqlite:///mlflow.db")
 URI_MODELE = os.getenv("MODELE_URI", "models:/mucars-prix-modele@production")
-ANNEE_REFERENCE = 2024  # même valeur que dans params.yaml
+ANNEE_REFERENCE = 2024  # meme valeur que dans params.yaml
+CHEMIN_LOG = os.getenv("CHEMIN_LOG", "data/production/requetes.csv")
 
 etat = {}
 
@@ -23,6 +25,11 @@ async def demarrage(app: FastAPI):
     etat["colonnes"] = list(etat["modele"].feature_names_in_)
     yield
 
+def enregistrer(X, prix):
+    """Ajoute la requête reçue au fichier de suivi (utilisé par la surveillance)."""
+    os.makedirs(os.path.dirname(CHEMIN_LOG), exist_ok=True)
+    trace = X.assign(prix_predit=prix, date=datetime.now().isoformat(timespec="seconds"))
+    trace.to_csv(CHEMIN_LOG, mode="a", header=not os.path.exists(CHEMIN_LOG), index=False)
 
 app = FastAPI(title="MUCars : prix des voitures d'occasion", lifespan=demarrage)
 
@@ -75,4 +82,5 @@ def predire(v: Voiture):
 
     X = pd.DataFrame([ligne])[etat["colonnes"]]
     prix = float(etat["modele"].predict(X)[0])
+    enregistrer(X, prix)
     return {"prix_estime_mad": round(prix, -2)}

@@ -34,3 +34,16 @@ stages:
     metrics:
       - metrics/baseline.json:
           cache: false
+          
+  automl:
+    cmd: python src/automl_flaml.py
+    deps:
+      - src/automl_flaml.py
+      - data/processed/train.csv
+      - data/processed/test.csv
+    params:
+      - automl
+      - entrainement
+    metrics:
+      - metrics/automl.json:
+          cache: false

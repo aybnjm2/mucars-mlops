@@ -81,3 +81,36 @@ stages:
       hash: md5
       md5: 69c6aa280aecc6fcfd1423eee3f5d793
       size: 88
+  automl:
+    cmd: python src/automl_flaml.py
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 4fe2878c0aea89ff3b9f799381deb68a
+      size: 2085551
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 95aacdd06524e7d9056ec7431dc5c735
+      size: 8343586
+    - path: src/automl_flaml.py
+      hash: md5
+      md5: cb855c3e403389dcebb17377356915d3
+      size: 3251
+    params:
+      params.yaml:
+        automl:
+          metrique: rmse
+          modeles:
+          - xgboost
+          - lgbm
+          - rf
+          - extra_tree
+        entrainement:
+          temps_automl_secondes: 300
+          experience_mlflow: mucars-prix
+          mlflow_uri: sqlite:///mlflow.db
+    outs:
+    - path: metrics/automl.json
+      hash: md5
+      md5: 63b58d9909d5ec9e7cd43ace1505ca62
+      size: 88

@@ -6,3 +6,7 @@ mlflow.db
 .pytest_cache/
 .env
 /modele_prod
+
+
+data/production/
+rapports/

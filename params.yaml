@@ -19,7 +19,17 @@ baseline:
   learning_rate: 0.05
   max_depth: 8
 
+automl:
+  metrique: rmse
+  modeles: ["xgboost", "lgbm", "rf", "extra_tree"]
+
 entrainement:
-  temps_automl_secondes: 120
+  temps_automl_secondes: 300
   experience_mlflow: mucars-prix
   mlflow_uri: sqlite:///mlflow.db
+  
+surveillance:
+  fichier_requetes: data/production/requetes.csv
+  min_requetes: 30
+  seuil_derive: 0.3
+  colonnes_ignorees: ["Mileage", "Sector"]
