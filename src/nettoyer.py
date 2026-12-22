@@ -53,9 +53,9 @@ def main():
     # Une colonne 0/1 par équipement
     liste = df["Equipment"].apply(lister_equipements)
     df["nb_equipements"] = liste.apply(len)
-    for equipement in sorted({e for l in liste for e in l}):
+    for equipement in sorted({e for eqs in liste for e in eqs}):
         nom = "eq_" + re.sub(r"\W+", "_", equipement.lower())
-        df[nom] = liste.apply(lambda l: int(equipement in l))
+        df[nom] = [int(equipement in eqs) for eqs in liste]
 
     # 4. Marque et modèle en minuscules (mini / Mini)
     for col in ["Brand", "Model"]:
