@@ -1,0 +1,8 @@
+.venv
+.git
+mlruns
+mlflow.db
+data/raw
+data/processed/train.csv
+data/processed/test.csv
+__pycache__
