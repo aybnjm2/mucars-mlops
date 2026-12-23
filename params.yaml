@@ -12,7 +12,7 @@ nettoyage:
 
 separation:
   taille_test: 0.2
-  graine: 42
+  taille_validation: 0.1
 
 baseline:
   n_estimators: 500

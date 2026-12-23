@@ -37,7 +37,7 @@ app = FastAPI(title="MUCars : prix des voitures d'occasion", lifespan=demarrage)
 class Voiture(BaseModel):
     marque: str
     modele: str
-    annee: int = Field(ge=1980, le=2025)
+    annee: int = Field(ge=1984, le=2024)
     kilometrage: float = Field(ge=0, le=600000)
     puissance_fiscale: float = Field(ge=1, le=50)
     boite: str

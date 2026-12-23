@@ -1,50 +1,74 @@
-"""Étape 7 : enregistrer le meilleur modèle et le promouvoir en production."""
+"""Étape 7 : promouvoir le meilleur modèle en production.
+
+Tous les modèles (nouveaux et production) sont notés sur le même val.csv.
+Le test.csv ne sert pas au choix : il donne le score final.
+"""
 import mlflow
+import mlflow.sklearn
+import pandas as pd
 import yaml
 from mlflow import MlflowClient
+from sklearn.metrics import mean_absolute_error
 
 NOM_MODELE = "mucars-prix-modele"
 ALIAS = "production"
+CANDIDATS = ["baseline-xgboost", "automl-flaml"]
+
+
+def calculer_mae(modele, df, cible):
+    return mean_absolute_error(df[cible], modele.predict(df.drop(columns=[cible])))
 
 
 def main():
     with open("params.yaml") as f:
         params = yaml.safe_load(f)
     ent = params["entrainement"]
+    cible = params["donnees"]["colonne_cible"]
+    val = pd.read_csv("data/processed/val.csv")
+    test = pd.read_csv("data/processed/test.csv")
 
     mlflow.set_tracking_uri(ent["mlflow_uri"])
     client = MlflowClient()
-
-    # 1. Meilleur run de l'expérience (MAE la plus basse)
     experience = client.get_experiment_by_name(ent["experience_mlflow"])
-    runs = client.search_runs(
-        [experience.experiment_id],
-        filter_string="metrics.mae > 0",
-        order_by=["metrics.mae ASC"],
-        max_results=1,
+
+    # 1. Noter le dernier run réussi de chaque candidat
+    resultats = []
+    for nom in CANDIDATS:
+        runs = client.search_runs(
+            [experience.experiment_id],
+            filter_string=f"attributes.run_name = '{nom}' and attributes.status = 'FINISHED'",
+            order_by=["attributes.start_time DESC"],
+            max_results=1,
+        )
+        if not runs:
+            continue
+        uri = f"runs:/{runs[0].info.run_id}/modele"
+        modele = mlflow.sklearn.load_model(uri)
+        mae = calculer_mae(modele, val, cible)
+        print(f"{nom} : MAE validation = {mae:,.0f}")
+        resultats.append((mae, nom, uri, modele))
+
+    if not resultats:
+        raise SystemExit("Aucun run trouvé : lancez d'abord « dvc repro ».")
+    mae, nom, uri, modele = min(resultats, key=lambda r: r[0])
+
+    # 2. Noter le modèle en production sur les mêmes données
+    modele_en_prod = any(
+        ALIAS in m.aliases for m in client.search_registered_models(f"name = '{NOM_MODELE}'")
     )
-    meilleur = runs[0]
-    mae = meilleur.data.metrics["mae"]
-    print(f"Meilleur run : {meilleur.info.run_name} (MAE = {mae:,.0f})")
+    if modele_en_prod:
+        actuel = mlflow.sklearn.load_model(f"models:/{NOM_MODELE}@{ALIAS}")
+        mae_actuelle = calculer_mae(actuel, val, cible)
+        print(f"production : MAE validation = {mae_actuelle:,.0f}")
+        if mae >= mae_actuelle:
+            print("Pas mieux que la production : rien ne change.")
+            return
 
-    # 2. Enregistrer ce modèle dans le registre
-    version = mlflow.register_model(f"runs:/{meilleur.info.run_id}/modele", NOM_MODELE)
-    client.set_model_version_tag(NOM_MODELE, version.version, "mae", str(mae))
-    client.set_model_version_tag(NOM_MODELE, version.version, "run", meilleur.info.run_name)
-
-    # 3. Comparer avec le modèle actuellement en production
-    try:
-        actuel = client.get_model_version_by_alias(NOM_MODELE, ALIAS)
-        mae_actuelle = float(actuel.tags["mae"])
-    except Exception:
-        actuel, mae_actuelle = None, None
-
-    if actuel is None or mae < mae_actuelle:
-        client.set_registered_model_alias(NOM_MODELE, ALIAS, version.version)
-        print(f"Version {version.version} promue en production.")
-    else:
-        print(f"Version {version.version} non promue "
-              f"(production actuelle : MAE = {mae_actuelle:,.0f}).")
+    # 3. Enregistrer et promouvoir
+    version = mlflow.register_model(uri, NOM_MODELE).version
+    client.set_registered_model_alias(NOM_MODELE, ALIAS, version)
+    print(f"{nom} promu en production (version {version}).")
+    print(f"Score final sur le test : MAE = {calculer_mae(modele, test, cible):,.0f}")
 
 
 if __name__ == "__main__":

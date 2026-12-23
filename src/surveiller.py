@@ -37,8 +37,9 @@ def main():
     print("Rapport détaillé : rapports/derive.html")
 
     if part > surv["seuil_derive"]:
-        print("DÉRIVE DÉTECTÉE : relancer « dvc repro » puis « python src/promouvoir.py ».")
-        sys.exit(1)
+                print("DÉRIVE DÉTECTÉE : ajoutez de nouvelles données avec leurs prix dans mucars.csv, "
+              "puis « dvc add », « dvc repro » et « python src/promouvoir.py ».")
+    sys.exit(1)
     print("Pas de dérive significative.")
 
 

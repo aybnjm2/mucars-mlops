@@ -9,8 +9,8 @@ stages:
       size: 22812236
     - path: src/nettoyer.py
       hash: md5
-      md5: 6e5c26cda379a0e000412c6b41ada871
-      size: 2842
+      md5: 669495418ad58f392941f6b91b8ca67b
+      size: 2844
     params:
       params.yaml:
         donnees:
@@ -37,33 +37,37 @@ stages:
       size: 10428742
     - path: src/separer.py
       hash: md5
-      md5: 4a91683167d946f1e6b78648e9a60fca
-      size: 673
+      md5: cecc274b2a528a7a4707da60158e00c7
+      size: 1247
     params:
       params.yaml:
         separation:
           taille_test: 0.2
-          graine: 42
+          taille_validation: 0.1
     outs:
     - path: data/processed/test.csv
       hash: md5
-      md5: 4fe2878c0aea89ff3b9f799381deb68a
-      size: 2085551
+      md5: 0d98ddb4c418594f6497905ce6f473c5
+      size: 2081064
     - path: data/processed/train.csv
       hash: md5
-      md5: 95aacdd06524e7d9056ec7431dc5c735
-      size: 8343586
+      md5: 1abe75fe71a80102703925e2deb2dd74
+      size: 7326829
+    - path: data/processed/val.csv
+      hash: md5
+      md5: fa4d31cf361bbe909b8cad1d750e7629
+      size: 1021639
   baseline:
     cmd: python src/baseline.py
     deps:
     - path: data/processed/test.csv
       hash: md5
-      md5: 4fe2878c0aea89ff3b9f799381deb68a
-      size: 2085551
+      md5: 0d98ddb4c418594f6497905ce6f473c5
+      size: 2081064
     - path: data/processed/train.csv
       hash: md5
-      md5: 95aacdd06524e7d9056ec7431dc5c735
-      size: 8343586
+      md5: 1abe75fe71a80102703925e2deb2dd74
+      size: 7326829
     - path: src/baseline.py
       hash: md5
       md5: 2eec1ce8f1a51911e7a47cdd6e41c343
@@ -79,19 +83,19 @@ stages:
     outs:
     - path: metrics/baseline.json
       hash: md5
-      md5: 69c6aa280aecc6fcfd1423eee3f5d793
+      md5: 9f86eddf0f3ed0f041df152ed89ac670
       size: 88
   automl:
     cmd: python src/automl_flaml.py
     deps:
     - path: data/processed/test.csv
       hash: md5
-      md5: 4fe2878c0aea89ff3b9f799381deb68a
-      size: 2085551
+      md5: 0d98ddb4c418594f6497905ce6f473c5
+      size: 2081064
     - path: data/processed/train.csv
       hash: md5
-      md5: 95aacdd06524e7d9056ec7431dc5c735
-      size: 8343586
+      md5: 1abe75fe71a80102703925e2deb2dd74
+      size: 7326829
     - path: src/automl_flaml.py
       hash: md5
       md5: cb855c3e403389dcebb17377356915d3
@@ -112,5 +116,5 @@ stages:
     outs:
     - path: metrics/automl.json
       hash: md5
-      md5: 63b58d9909d5ec9e7cd43ace1505ca62
-      size: 88
+      md5: 5347b0652e9c2824dca8c4d31eb89275
+      size: 92

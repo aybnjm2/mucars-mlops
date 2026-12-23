@@ -25,7 +25,7 @@ col1, col2 = st.columns(2)
 with col1:
     marque = st.selectbox("Marque", sorted(df["Brand"].unique()))
     modele = st.selectbox("Modèle", sorted(df[df["Brand"] == marque]["Model"].unique()))
-    annee = st.number_input("Année", 1980, 2025, 2018)
+    annee = st.number_input("Année", 1984, 2024, 2018)
     kilometrage = st.number_input("Kilométrage (km)", 0, 600000, 90000, step=5000)
     puissance = st.number_input("Puissance fiscale (CV)", 1, 50, 6)
 with col2:
